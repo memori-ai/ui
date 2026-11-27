@@ -11,6 +11,7 @@ import { AreaHeader } from './shell/AreaHeader'
 import { AgentTestPanel } from './shell/AgentTestPanel'
 import { AgentSubnav, TopNavLinks } from './shell/AppTopNav'
 import { AgentChatLauncher } from './shell/AgentChatLauncher'
+import { AssistantPanel } from './shell/AssistantPanel'
 import type { AgentChatMode } from './shell/agentChat'
 import layouts from './shell/layouts.module.css'
 
@@ -35,7 +36,6 @@ import { HomeDashboard, YOUR_AGENTS } from './TopLevel/HomeDashboard'
 import { BoardOfExpertsDashboard } from './TopLevel/BoardOfExpertsDashboard'
 import { VirtualSpacesDashboard } from './TopLevel/VirtualSpacesDashboard'
 import { AccountDashboard } from './TopLevel/AccountDashboard'
-import { BadgesDashboard } from './TopLevel/BadgesDashboard'
 import { ModelsDashboard } from './TopLevel/ModelsDashboard'
 import { UploadsDashboard } from './TopLevel/UploadsDashboard'
 import { FeedbackDashboard } from './TopLevel/FeedbackDashboard'
@@ -71,8 +71,6 @@ function renderSection(id: SectionId) {
       return <VirtualSpacesDashboard />
     case 'account':
       return <AccountDashboard />
-    case 'badges':
-      return <BadgesDashboard />
     case 'models':
       return <ModelsDashboard />
     case 'uploads':
@@ -152,7 +150,30 @@ export function DashboardShell({
   const [active, setActive] = useState<SectionId>('home')
   const [agent, setAgent] = useState<ShellAgent>(AGENTS[0]!)
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [testMode, setTestMode] = useState<AgentChatMode | null>(null)
+  const [testMode, setTestModeState] = useState<AgentChatMode | null>(null)
+  const [assistantOpen, setAssistantOpen] = useState(false)
+  // One docked panel at a time: Prova and Manuela share the right edge.
+  const setTestMode = useCallback(
+    (
+      next:
+        | AgentChatMode
+        | null
+        | ((m: AgentChatMode | null) => AgentChatMode | null),
+    ) => {
+      setTestModeState(prev => {
+        const value = typeof next === 'function' ? next(prev) : next
+        if (value) setAssistantOpen(false)
+        return value
+      })
+    },
+    [],
+  )
+  const toggleAssistant = useCallback(() => {
+    setAssistantOpen(open => {
+      if (!open) setTestModeState(null)
+      return !open
+    })
+  }, [])
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const toggleCollapsed = useCallback(() => {
     setCollapsed(c => {
@@ -204,6 +225,8 @@ export function DashboardShell({
               sidebarOpen={sidebarOpen}
               onToggleSidebar={() => setSidebarOpen(o => !o)}
               onNavigate={navigate}
+              assistantOpen={assistantOpen}
+              onToggleAssistant={toggleAssistant}
               primaryNav={
                 layout === 'topnav' ? (
                   <TopNavLinks
@@ -294,6 +317,9 @@ export function DashboardShell({
                   onModeChange={setTestMode}
                   onClose={() => setTestMode(null)}
                 />
+              ) : null}
+              {assistantOpen ? (
+                <AssistantPanel onClose={() => setAssistantOpen(false)} />
               ) : null}
               {layout === 'topnav' && inAgent ? (
                 <AgentChatLauncher

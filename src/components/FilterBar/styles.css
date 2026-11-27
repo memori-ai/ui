@@ -275,7 +275,7 @@
         border: none;
         margin: 0;
         background: none;
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
         cursor: pointer;
         font-family: var(--memori-font-family);
         font-size: var(--memori-text-size-sm);
@@ -377,7 +377,7 @@
         margin: 0;
         margin-left: auto;
         background: none;
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
         cursor: pointer;
         font-family: var(--memori-font-family);
         font-size: var(--memori-text-size-sm);

@@ -35,7 +35,7 @@ export type SettingsSectionId =
   | 'manage'
 
 /**
- * SETTINGS = agent "Impostazioni" page (autosave + all sections);
+ * SETTINGS = agent "Impostazioni" page (manual save + all sections);
  * EDIT = drawer opened from the agent card; CREATE = new agent drawer.
  */
 export type AgentSettingsMode = 'SETTINGS' | 'EDIT' | 'CREATE'
@@ -165,7 +165,7 @@ export function AgentSettingsPanel({
 }
 
 /**
- * Agent “Impostazioni” page: autosave badge, manual save and all sections.
+ * Agent “Impostazioni” page: manual save and all sections.
  */
 export function SettingsDashboard() {
   const notify = useNotify()
@@ -183,29 +183,20 @@ export function SettingsDashboard() {
           />
         }
         actions={
-          <div className={styles.autosaveBar}>
-            <span className={styles.autosaveBadge}>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            icon={
               <Save
-                size={14}
+                size={16}
                 aria-hidden
               />
-              Salvataggio automatico attivo
-            </span>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              icon={
-                <Save
-                  size={16}
-                  aria-hidden
-                />
-              }
-              onClick={() => notify('Il tuo Agente è stato aggiornato!')}
-            >
-              Salva
-            </Button>
-          </div>
+            }
+            onClick={() => notify('Il tuo Agente è stato aggiornato!')}
+          >
+            Salva
+          </Button>
         }
         className={styles.contentSection}
       />

@@ -3,8 +3,7 @@ import cx from 'classnames'
 import {
   Building2,
   ExternalLink,
-  Info,
-  LayoutDashboard,
+  MoreHorizontal,
   Pencil,
   Plug,
   Plus,
@@ -19,6 +18,7 @@ import { Card } from '../components/Card'
 import { Collapsible } from '../components/Collapsible'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Drawer } from '../components/Drawer'
+import { Dropdown } from '../components/Dropdown'
 import { Expandable } from '../components/Expandable'
 import { FieldGroup } from '../components/Field'
 import { Input } from '../components/Input'
@@ -50,7 +50,10 @@ type ConnectedMcp = {
   name: string
   description: string
   connected: boolean
-  hasUpdate?: boolean
+  tools: string[]
+  version: string
+  /** Versione disponibile più recente di `version` */
+  latestVersion?: string
   dashboardUrl?: string
 }
 
@@ -125,7 +128,9 @@ const CONNECTED: ConnectedMcp[] = [
     name: 'Notion – Wiki interna',
     description: 'Wiki di prodotto e procedure.',
     connected: true,
-    hasUpdate: true,
+    tools: ['search_pages', 'get_page', 'list_databases'],
+    version: '1.2.0',
+    latestVersion: '1.3.0',
     dashboardUrl: 'https://mcp.example.com/notion',
   },
   {
@@ -134,8 +139,184 @@ const CONNECTED: ConnectedMcp[] = [
     name: 'GitHub – memori-ui',
     description: 'Repository della libreria UI.',
     connected: false,
+    tools: ['list_issues', 'create_issue', 'get_pull_request', 'search_code'],
+    version: '2.0.1',
   },
 ]
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(w => w[0])
+    .join('')
+    .toUpperCase()
+}
+
+type ConnectedMcpCardProps = {
+  mcp: ConnectedMcp
+  onDetails: () => void
+  onEdit: () => void
+  onDelete: () => void
+  onUpdate: () => void
+}
+
+function ConnectedMcpCard({
+  mcp,
+  onDetails,
+  onEdit,
+  onDelete,
+  onUpdate,
+}: ConnectedMcpCardProps) {
+  const schema = SCHEMAS.find(s => s.id === mcp.schemaId)
+  const isCorporate = mcp.schemaId === 'corporate'
+  const source = isCorporate
+    ? 'Aziendale'
+    : schema
+      ? `${schema.name} · ${CATEGORY_LABEL[schema.category]}`
+      : 'Personalizzato'
+
+  return (
+    <Card
+      variant="outlined"
+      padding="none"
+      className={styles.mcpCard}
+    >
+      <div className={styles.mcpCardBody}>
+        <div className={styles.mcpCardHeader}>
+          <span
+            className={styles.mcpMonogram}
+            aria-hidden
+          >
+            {isCorporate ? (
+              <Building2 size={18} />
+            ) : (
+              initials(schema?.name ?? mcp.name)
+            )}
+          </span>
+          <div className={styles.mcpCardHeading}>
+            <h3 className={styles.mcpCardTitle}>{mcp.name}</h3>
+            <span className={styles.mcpCardSource}>{source}</span>
+          </div>
+          <Dropdown>
+            <Dropdown.Trigger
+              showChevron={false}
+              className={styles.mcpMenuTrigger}
+              aria-label={`Altre azioni per ${mcp.name}`}
+            >
+              <MoreHorizontal
+                size={18}
+                aria-hidden
+              />
+            </Dropdown.Trigger>
+            <Dropdown.Menu>
+              <Dropdown.Item
+                icon={<Pencil size={16} />}
+                onClick={onEdit}
+              >
+                Modifica configurazione
+              </Dropdown.Item>
+              <Dropdown.Separator />
+              <Dropdown.Item
+                icon={<Trash2 size={16} />}
+                className={styles.mcpMenuDanger}
+                onClick={onDelete}
+              >
+                Elimina
+              </Dropdown.Item>
+            </Dropdown.Menu>
+          </Dropdown>
+        </div>
+
+        {mcp.description ? (
+          <p className={styles.mcpCardDescription}>{mcp.description}</p>
+        ) : null}
+
+        <ul
+          className={styles.mcpMeta}
+          aria-label="Informazioni MCP"
+        >
+          <li>
+            <Badge
+              status={mcp.connected ? 'success' : 'default'}
+              text={mcp.connected ? 'Connesso' : 'Disconnesso'}
+            />
+          </li>
+          <li>
+            {mcp.tools.length === 1
+              ? '1 funzione'
+              : `${mcp.tools.length} funzioni`}
+          </li>
+          <li>v{mcp.version}</li>
+        </ul>
+
+        {mcp.latestVersion ? (
+          <div
+            className={styles.mcpUpdate}
+            role="status"
+          >
+            <RefreshCw
+              size={16}
+              aria-hidden
+            />
+            <span className={styles.mcpUpdateText}>
+              Disponibile la v{mcp.latestVersion}
+            </span>
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              onClick={onUpdate}
+            >
+              Aggiorna
+            </Button>
+          </div>
+        ) : null}
+      </div>
+
+      <div className={styles.mcpCardFooter}>
+        {mcp.connected ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onDetails}
+          >
+            Dettagli
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onEdit}
+          >
+            Riconnetti
+          </Button>
+        )}
+        {mcp.dashboardUrl ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            iconPosition="right"
+            icon={
+              <ExternalLink
+                size={14}
+                aria-hidden
+              />
+            }
+            onClick={() =>
+              window.open(mcp.dashboardUrl, '_blank', 'noopener,noreferrer')
+            }
+          >
+            Dashboard
+          </Button>
+        ) : null}
+      </div>
+    </Card>
+  )
+}
 
 const CORPORATE = [
   {
@@ -249,14 +430,18 @@ export function McpDashboard() {
                     />
                   }
                   onClick={() => {
-                    if (!connected.some(c => c.hasUpdate)) {
+                    if (!connected.some(c => c.latestVersion)) {
                       notify('Tutti gli MCP sono già aggiornati.', 'info')
                       return
                     }
                     setRefreshing(true)
                     window.setTimeout(() => {
                       setConnected(prev =>
-                        prev.map(c => ({ ...c, hasUpdate: false })),
+                        prev.map(c => ({
+                          ...c,
+                          version: c.latestVersion ?? c.version,
+                          latestVersion: undefined,
+                        })),
                       )
                       setRefreshing(false)
                       notify(
@@ -274,131 +459,31 @@ export function McpDashboard() {
           </div>
           <div className={styles.cardGrid}>
             {connected.map(mcp => (
-              <Card
+              <ConnectedMcpCard
                 key={mcp.id}
-                variant="outlined"
-                padding="md"
-              >
-                <div className={styles.formStack}>
-                  <div className={styles.extensionRow}>
-                    <span
-                      className={styles.extensionIcon}
-                      aria-hidden
-                    >
-                      <Plug size={20} />
-                    </span>
-                    <span className={styles.extensionText}>
-                      <span className={styles.extensionTitle}>{mcp.name}</span>
-                      <Tooltip
-                        content={
-                          mcp.connected
-                            ? 'Connesso — questo MCP è attivo e pronto all’uso'
-                            : 'Disconnesso — questo MCP non è attualmente disponibile'
-                        }
-                      >
-                        <Badge
-                          status={mcp.connected ? 'success' : 'default'}
-                          text={mcp.connected ? 'Connesso' : 'Disconnesso'}
-                        />
-                      </Tooltip>
-                    </span>
-                  </div>
-                  <p className={styles.fieldHint}>{mcp.description}</p>
-                  <div className={styles.toolbarRow}>
-                    {mcp.dashboardUrl ? (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        icon={
-                          <LayoutDashboard
-                            size={16}
-                            aria-hidden
-                          />
-                        }
-                      >
-                        Dashboard
-                      </Button>
-                    ) : null}
-                    {mcp.hasUpdate ? (
-                      <Tooltip content="Esiste una nuova versione di questo MCP. Clicca per aggiornare.">
-                        <Button
-                          type="button"
-                          variant="soft"
-                          size="sm"
-                          shape="circle"
-                          aria-label="Aggiorna MCP"
-                          icon={
-                            <RefreshCw
-                              size={16}
-                              aria-hidden
-                            />
+                mcp={mcp}
+                onDetails={() => setInfo(mcp)}
+                onEdit={() => {
+                  setUrl('https://mcp.example.com/mcp')
+                  setCustomJson('')
+                  setDrawer({ mode: 'edit', mcp })
+                }}
+                onDelete={() => setDeleting(mcp)}
+                onUpdate={() => {
+                  setConnected(prev =>
+                    prev.map(c =>
+                      c.id === mcp.id
+                        ? {
+                            ...c,
+                            version: c.latestVersion ?? c.version,
+                            latestVersion: undefined,
                           }
-                          onClick={() => {
-                            setConnected(prev =>
-                              prev.map(c =>
-                                c.id === mcp.id
-                                  ? { ...c, hasUpdate: false }
-                                  : c,
-                              ),
-                            )
-                            notify('MCP aggiornato con successo')
-                          }}
-                        />
-                      </Tooltip>
-                    ) : null}
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      shape="circle"
-                      aria-label="Mostra dettagli MCP"
-                      title="Mostra dettagli MCP"
-                      icon={
-                        <Info
-                          size={16}
-                          aria-hidden
-                        />
-                      }
-                      onClick={() => setInfo(mcp)}
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      shape="circle"
-                      aria-label="Modifica"
-                      title="Modifica"
-                      icon={
-                        <Pencil
-                          size={16}
-                          aria-hidden
-                        />
-                      }
-                      onClick={() => {
-                        setUrl('https://mcp.example.com/mcp')
-                        setCustomJson('')
-                        setDrawer({ mode: 'edit', mcp })
-                      }}
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      shape="circle"
-                      aria-label="Elimina"
-                      title="Elimina"
-                      icon={
-                        <Trash2
-                          size={16}
-                          aria-hidden
-                        />
-                      }
-                      onClick={() => setDeleting(mcp)}
-                    />
-                  </div>
-                </div>
-              </Card>
+                        : c,
+                    ),
+                  )
+                  notify('MCP aggiornato con successo')
+                }}
+              />
             ))}
           </div>
         </section>
@@ -622,6 +707,8 @@ export function McpDashboard() {
                       name: drawerSchema?.name ?? 'MCP personalizzato',
                       description: drawerSchema?.description ?? '',
                       connected: true,
+                      tools: [],
+                      version: '1.0.0',
                     },
                   ])
                 }
@@ -751,9 +838,13 @@ export function McpDashboard() {
             <dt>Schema</dt>
             <dd>{info.schemaId}</dd>
             <dt>Funzioni</dt>
-            <dd>search_pages, get_page, list_databases</dd>
+            <dd>{info.tools.join(', ')}</dd>
             <dt>Versione</dt>
-            <dd>{info.hasUpdate ? '1.2.0 (disponibile 1.3.0)' : '1.3.0'}</dd>
+            <dd>
+              {info.latestVersion
+                ? `${info.version} (disponibile ${info.latestVersion})`
+                : info.version}
+            </dd>
           </dl>
         ) : null}
       </Drawer>
@@ -785,6 +876,8 @@ export function McpDashboard() {
                 name: c.name,
                 description: c.description,
                 connected: true,
+                tools: ['search_documents', 'get_document'],
+                version: '1.0.0',
               },
             ])
             setCorporate(prev => prev.filter(x => x.id !== c.id))

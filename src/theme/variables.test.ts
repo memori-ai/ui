@@ -82,6 +82,22 @@ function parseRootTokens(css: string): Map<string, string> {
   return tokens
 }
 
+function parseDarkTokens(css: string): Map<string, string> {
+  const darkBlock = css.match(/:root\.dark\s*\{([\s\S]*?)\n\s*\}/)
+  if (!darkBlock?.[1]) {
+    throw new Error('Could not find dark theme block in variables.css')
+  }
+  const tokens = new Map<string, string>()
+  for (const match of darkBlock[1].matchAll(TOKEN_DEF)) {
+    if (match[1] && match[2]) tokens.set(match[1], normalizeValue(match[2]))
+  }
+  return tokens
+}
+
+/** Brand primary is ~2:1 on dark surfaces: foreground must go through the text-safe tokens. */
+const PRIMARY_AS_FOREGROUND =
+  /(?<![-\w])(?:color|fill|stroke):\s*var\(--memori-primary(?:-hover|-active)?\)/
+
 function walkFiles(dir: string, acc: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry)
@@ -128,6 +144,44 @@ describe('design tokens', () => {
       if (BARE_EASE.test(contents)) {
         offenders.push(`${relative(SRC_ROOT, file)}: var(--memori-motion-ease)`)
       }
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it('keeps primary text tokens equal to the brand chain in light theme', () => {
+    expect(tokens.get('--memori-primary-text')).toBe('var(--memori-primary)')
+    expect(tokens.get('--memori-primary-text-hover')).toBe(
+      'var(--memori-primary-hover)',
+    )
+    expect(tokens.get('--memori-primary-text-active')).toBe(
+      'var(--memori-primary-active)',
+    )
+  })
+
+  it('lightens primary text tokens in dark theme', () => {
+    const dark = parseDarkTokens(css)
+    for (const name of [
+      '--memori-primary-text',
+      '--memori-primary-text-hover',
+      '--memori-primary-text-active',
+    ]) {
+      expect(dark.get(name), name).toMatch(
+        /^color-mix\(in oklch, var\(--memori-primary\), white \d+%\)$/,
+      )
+    }
+  })
+
+  it('does not use the brand primary as foreground in components', () => {
+    const offenders: string[] = []
+    for (const file of walkFiles(join(SRC_ROOT, 'components'))) {
+      if (!file.endsWith('.css')) continue
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .forEach((line, i) => {
+          if (PRIMARY_AS_FOREGROUND.test(line)) {
+            offenders.push(`${relative(SRC_ROOT, file)}:${i + 1}`)
+          }
+        })
     }
     expect(offenders).toEqual([])
   })

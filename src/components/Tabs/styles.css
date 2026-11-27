@@ -72,7 +72,7 @@
             box-shadow var(--memori-motion-duration-fast) var(--memori-motion-ease-out);
     }
 
-    /* ─── Underline: baseline + thick sliding marker (Base UI sets indicator box to tab size) ─── */
+    /* ─── Underline: baseline + thick sliding marker (Base UI exposes the active tab box as --active-tab-* vars) ─── */
     .memori-tabs[data-memori-variant='underline'] .memori-tabs__list--horizontal {
         flex-direction: row;
         align-items: stretch;
@@ -114,11 +114,14 @@
     }
 
     .memori-tabs[data-memori-variant='underline'] .memori-tabs__indicator--horizontal {
+        z-index: 2;
         top: auto !important;
         bottom: 0 !important;
+        left: var(--active-tab-left);
+        width: var(--active-tab-width);
         height: calc(2 * var(--memori-border)) !important;
         border-radius: 0;
-        background-color: var(--memori-text-color);
+        background-color: var(--memori-primary-text);
         box-shadow: none;
     }
 
@@ -197,7 +200,7 @@
         content: '';
         inset: 0;
         opacity: 0;
-        outline: var(--memori-border) solid var(--memori-primary);
+        outline: var(--memori-border) solid var(--memori-primary-text);
         outline-offset: var(--memori-focus-ring-offset);
         pointer-events: none;
         transition: opacity var(--memori-motion-duration-fast) var(--memori-motion-ease-out);
@@ -279,6 +282,14 @@
 
     .memori-tabs[data-memori-variant='underline'] .memori-tabs__tab--active {
         opacity: 1;
+    }
+
+    .memori-tabs[data-memori-variant='underline'] .memori-tabs__tab--horizontal.memori-tabs__tab--active,
+    .memori-tabs[data-memori-variant='underline']
+        .memori-tabs__tab--horizontal.memori-tabs__tab--active:hover:not(:disabled, .memori-tabs__tab--disabled),
+    .memori-tabs[data-memori-variant='underline']
+        .memori-tabs__tab--horizontal.memori-tabs__tab--active:active:not(:disabled, .memori-tabs__tab--disabled) {
+        color: var(--memori-primary-text);
     }
 
     .memori-tabs[data-memori-variant='segmented']

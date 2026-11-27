@@ -117,7 +117,7 @@ function EmbedShell({
       theme={theme}
       container={rootEl}
       clipContainer={surfaceEl}
-      /* Optional: shift overlay scale (1100…1700) above a hostile host */
+      /* Optional: shift overlay scale (1400…1700) above a hostile host */
       zIndexBase={0}
     >
       <div data-theme={theme}>{/* widget */}</div>

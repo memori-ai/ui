@@ -52,7 +52,7 @@
     }
 
     .memori-collapsible__trigger[data-panel-open] {
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
     }
 
     .memori-collapsible__summary {
@@ -75,7 +75,7 @@
 
     .memori-collapsible__icon--open,
     .memori-collapsible__trigger[data-panel-open] .memori-collapsible__icon {
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
         transform: rotate(0deg);
     }
 
@@ -121,7 +121,7 @@
 
     .memori-collapsible__trigger:hover:not(:disabled) {
         background-color: color-mix(in oklch, var(--memori-text-color) 6%, var(--memori-secondary-background));
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
     }
 
     @media (prefers-reduced-motion: reduce) {

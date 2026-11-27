@@ -54,18 +54,41 @@ function mockReply(mode: AgentChatMode, userText: string): string {
   return `Ho ricevuto: «${trimmed}». Nella versione reale qui risponderebbe il modello configurato nelle impostazioni IA.`
 }
 
-export function useAgentChat(mode: AgentChatMode, agentName: string) {
+/** Greeting and mock replies of a chat that is not Prova / Istruiscimi. */
+export type ChatScript = {
+  greeting: string
+  reply: (userText: string) => string
+}
+
+export function useAgentChat(
+  mode: AgentChatMode,
+  agentName: string,
+  /** Must be stable (module constant): a new object restarts the session. */
+  script?: ChatScript,
+) {
   const [draft, setDraft] = useState('')
-  const [lines, setLines] = useState<ChatLine[]>(() =>
-    seedLines(mode, agentName),
+  const seed = useCallback(
+    (): ChatLine[] =>
+      script
+        ? [
+            {
+              id: 'seed-script',
+              from: 'agent',
+              text: script.greeting,
+              time: nowTime(),
+            },
+          ]
+        : seedLines(mode, agentName),
+    [mode, agentName, script],
   )
+  const [lines, setLines] = useState<ChatLine[]>(seed)
   const [pending, setPending] = useState(false)
 
   const reset = useCallback(() => {
     setDraft('')
     setPending(false)
-    setLines(seedLines(mode, agentName))
-  }, [mode, agentName])
+    setLines(seed())
+  }, [seed])
 
   // A new mode or agent starts a new session.
   useEffect(reset, [reset])
@@ -85,7 +108,7 @@ export function useAgentChat(mode: AgentChatMode, agentName: string) {
         {
           id: `a-${Date.now()}`,
           from: 'agent',
-          text: mockReply(mode, text),
+          text: script ? script.reply(text) : mockReply(mode, text),
           time: nowTime(),
         },
       ])
@@ -157,10 +180,12 @@ export function AgentChatLog({
 export function AgentChatComposer({
   chat,
   showReset = true,
+  placeholder,
 }: {
   chat: AgentChatState
   /** Hide when the container already offers “Ricomincia”. */
   showReset?: boolean
+  placeholder?: string
 }) {
   const formId = useId()
   const isTeach = chat.mode === 'istruiscimi'
@@ -176,9 +201,10 @@ export function AgentChatComposer({
       <Textarea
         aria-label={isTeach ? 'Istruzione o correzione' : 'Messaggio'}
         placeholder={
-          isTeach
+          placeholder ??
+          (isTeach
             ? 'Es. Se chiedono il prezzo, rispondi con…'
-            : 'Scrivi un messaggio…'
+            : 'Scrivi un messaggio…')
         }
         value={chat.draft}
         rows={2}

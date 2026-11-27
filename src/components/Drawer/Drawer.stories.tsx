@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 
 import { FixedSurface } from '../../../.storybook/decorators'
 import { Button } from '../Button'
+import { SelectBox } from '../SelectBox'
 import { Drawer } from './Drawer'
 
 const meta = {
@@ -242,6 +243,42 @@ export const CustomWidth: Story = {
   args: {
     open: true,
     width: '45rem',
+  },
+}
+
+/**
+ * Portaled popups (select, combobox, dropdown, tooltip) must stack above the
+ * drawer that opens them.
+ */
+export const WithSelectInside: Story = {
+  args: {
+    open: true,
+    title: 'Model',
+    children: (
+      <SelectBox
+        label="Model"
+        placeholder="Choose a model"
+        options={[
+          { value: 'gpt-4.1-mini', label: 'GPT 4.1 mini' },
+          { value: 'gpt-4.1', label: 'GPT 4.1' },
+          { value: 'claude', label: 'Claude' },
+        ]}
+      />
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await body.findByRole('combobox'))
+    const listbox = await body.findByRole('listbox')
+    const option = await within(listbox).findByRole('option', {
+      name: 'GPT 4.1',
+    })
+    const rect = option.getBoundingClientRect()
+    const topmost = canvasElement.ownerDocument.elementFromPoint(
+      rect.left + rect.width / 2,
+      rect.top + rect.height / 2,
+    )
+    await expect(listbox.contains(topmost)).toBe(true)
   },
 }
 

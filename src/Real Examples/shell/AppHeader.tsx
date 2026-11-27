@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import {
-  Award,
   Bell,
   Coins,
   Gauge,
@@ -8,6 +7,7 @@ import {
   Megaphone,
   Menu,
   MessageSquarePlus,
+  Sparkles,
   UserRound,
   Zap,
 } from 'lucide-react'
@@ -26,6 +26,7 @@ import {
   formatUserCredits,
 } from './UserConsumptions'
 import styles from '../realExamples.module.css'
+import aisuruLogo from '../assets/aisuru-logo.png'
 
 type AppHeaderProps = {
   active: SectionId
@@ -33,79 +34,18 @@ type AppHeaderProps = {
   sidebarOpen: boolean
   onToggleSidebar: () => void
   onNavigate: (id: SectionId) => void
+  assistantOpen: boolean
+  onToggleAssistant: () => void
   /** Primary navigation rendered after the brand (top-nav layout). */
   primaryNav?: React.ReactNode
 }
 
 const USER = { name: 'Utente Demo', email: 'demo@aisuru.com', initials: 'UD' }
 
-/** Aisuru mark: the brand's interlaced rings (teal → violet), without the inner wordmark. */
-function AisuruMark() {
-  return (
-    <svg
-      width="30"
-      height="30"
-      viewBox="0 0 32 32"
-      fill="none"
-      aria-hidden
-      className={styles.appBrandMark}
-    >
-      <defs>
-        <linearGradient
-          id="aisuru-rings"
-          x1="4"
-          y1="3"
-          x2="26"
-          y2="30"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop
-            offset="0"
-            stopColor="#3cc8d8"
-          />
-          <stop
-            offset="0.45"
-            stopColor="#2f8fc4"
-          />
-          <stop
-            offset="1"
-            stopColor="#7b3fa6"
-          />
-        </linearGradient>
-      </defs>
-      <g
-        stroke="url(#aisuru-rings)"
-        strokeWidth="1.5"
-      >
-        <ellipse
-          cx="14.5"
-          cy="16.5"
-          rx="12"
-          ry="10"
-          transform="rotate(-28 14.5 16.5)"
-        />
-        <ellipse
-          cx="17.5"
-          cy="15"
-          rx="11.5"
-          ry="10.5"
-          transform="rotate(32 17.5 15)"
-        />
-        <ellipse
-          cx="16"
-          cy="16.5"
-          rx="10.5"
-          ry="13"
-          transform="rotate(75 16 16.5)"
-        />
-      </g>
-    </svg>
-  )
-}
-
 /**
- * Global top bar: brand, notifications and the user menu. Account-level pages
- * (Account, Badge, Novità, Feedback) live here so the sidebar stays about work.
+ * Global top bar: brand, “Chiedi a Manuela”, notifications and the user menu.
+ * Account-level pages (Account, Novità, Feedback) live here so the sidebar
+ * stays about work.
  * Credits sit in the menu head; Consumi opens a modal and also has a summary
  * panel inside the same dropdown.
  */
@@ -115,6 +55,8 @@ export function AppHeader({
   sidebarOpen,
   onToggleSidebar,
   onNavigate,
+  assistantOpen,
+  onToggleAssistant,
   primaryNav,
 }: AppHeaderProps) {
   const notify = useNotify()
@@ -152,13 +94,37 @@ export function AppHeader({
             onNavigate('home')
           }}
         >
-          <AisuruMark />
+          <img
+            src={aisuruLogo}
+            alt=""
+            width={32}
+            height={30}
+            className={styles.appBrandMark}
+          />
           <span className={styles.appBrandName}>Aisuru</span>
         </a>
 
         {primaryNav}
 
         <div className={styles.appHeaderActions}>
+          <Button
+            variant="outline"
+            size="sm"
+            className={styles.appAskButton}
+            active={assistantOpen}
+            aria-expanded={assistantOpen}
+            aria-controls="assistant-panel"
+            icon={
+              <Sparkles
+                size={16}
+                aria-hidden
+              />
+            }
+            onClick={onToggleAssistant}
+          >
+            <span className={styles.appAskLabel}>Chiedi a Manuela</span>
+          </Button>
+
           <Tooltip content="Novità">
             <Button
               variant="ghost"
@@ -286,13 +252,6 @@ export function AppHeader({
                   aria-hidden
                 />
                 Account
-              </Dropdown.Item>
-              <Dropdown.Item onClick={() => onNavigate('badges')}>
-                <Award
-                  size={16}
-                  aria-hidden
-                />
-                Badge
               </Dropdown.Item>
               <Dropdown.Item onClick={() => onNavigate('feedback')}>
                 <MessageSquarePlus

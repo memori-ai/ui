@@ -64,7 +64,7 @@
         border-color: var(--memori-border-primary);
         background-color: var(--memori-primary-subtle);
         box-shadow: none;
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
     }
 
     .memori-button--soft:disabled,
@@ -78,14 +78,14 @@
         border-color: var(--memori-border-primary-hover);
         background-color: var(--memori-primary-subtle-hover);
         box-shadow: var(--memori-shadow-sm);
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
     }
 
     .memori-button--soft:active:not(:disabled, .memori-button--disabled),
     .memori-button--soft.memori-button--active {
         border-color: var(--memori-border-primary-hover);
         background-color: var(--memori-primary-subtle-hover);
-        color: var(--memori-primary-active);
+        color: var(--memori-primary-text-active);
     }
 
     .memori-button--softSecondary {
@@ -252,7 +252,7 @@
         border-color: var(--memori-primary);
         background-color: transparent;
         box-shadow: none;
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
     }
 
     .memori-button--outline:hover:not(:disabled, .memori-button--disabled) {
@@ -302,7 +302,7 @@
     .memori-button--toolbar.memori-button--active {
         border-color: var(--memori-border-primary);
         background-color: var(--memori-icon-active-bg);
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
     }
 
     /* Recording stop is a neutral gray chip. Red stays off this control. */
@@ -460,7 +460,7 @@
         border-color: transparent;
         background-color: transparent;
         box-shadow: none;
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
         text-decoration: underline;
         text-underline-offset: 0.15em;
     }
@@ -480,7 +480,7 @@
 
     .memori-button--link:hover:not(:disabled, .memori-button--disabled) {
         box-shadow: none;
-        color: var(--memori-primary-hover);
+        color: var(--memori-primary-text-hover);
         text-decoration: underline;
         transform: none;
     }
@@ -488,7 +488,7 @@
     .memori-button--link:active:not(:disabled, .memori-button--disabled),
     .memori-button--link.memori-button--active {
         box-shadow: none;
-        color: var(--memori-primary-active);
+        color: var(--memori-primary-text-active);
         transform: none;
     }
 

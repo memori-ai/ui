@@ -167,13 +167,13 @@
     .memori-table__header-cell--sorted .memori-table__sort-button,
     .memori-table__header-cell--sorted-asc .memori-table__sort-button,
     .memori-table__header-cell--sorted-desc .memori-table__sort-button {
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
         opacity: 1;
     }
 
     .memori-table__header-cell--sorted .memori-table__sort-button--asc,
     .memori-table__header-cell--sorted .memori-table__sort-button--desc {
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
     }
 
     .memori-table__resize-handle {
@@ -249,18 +249,21 @@
         border-right: none;
     }
 
+    /* Cell tints are mixed into the surface, not transparent: pinned cells sit over horizontally scrolled content */
     .memori-table__body .memori-table__row--selected .memori-table__cell {
-        background-color: color-mix(in oklch, var(--memori-primary), transparent 88%);
+        background-color: color-mix(in oklch, var(--memori-primary) 12%, var(--memori-secondary-background));
     }
 
-    /* Pinned/select/actions cells set their own fill for opacity over scroll; mirror row hover on every cell */
-    .memori-table__body .memori-table__row:hover .memori-table__cell,
+    .memori-table__body .memori-table__row:hover .memori-table__cell {
+        background-color: color-mix(in oklch, var(--memori-primary) 6%, var(--memori-secondary-background));
+    }
+
     :where(table.memori-table tbody > tr:hover > td) {
         background-color: color-mix(in oklch, var(--memori-primary), transparent 94%);
     }
 
     .memori-table__body .memori-table__row--selected:hover .memori-table__cell {
-        background-color: color-mix(in oklch, var(--memori-primary), transparent 84%);
+        background-color: color-mix(in oklch, var(--memori-primary) 16%, var(--memori-secondary-background));
     }
 
     .memori-table__row--selected {
@@ -343,7 +346,7 @@
     .memori-table__filter-option--selected {
         border-color: var(--memori-border-primary);
         background-color: color-mix(in oklch, var(--memori-primary), transparent 88%);
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
     }
 
     .memori-table__filter-chips-row {
@@ -418,7 +421,7 @@
     .memori-table__badge--primary {
         border: var(--memori-border) solid var(--memori-border-primary);
         background-color: var(--memori-primary);
-        color: var(--memori-primary);
+        color: var(--memori-primary-content);
     }
 
     .memori-table__badge--primary:hover {
@@ -491,6 +494,11 @@
         gap: var(--memori-spacing-xs);
     }
 
+    /* Opaque fill: the sticky actions column sits over horizontally scrolled cells */
+    .memori-table__row-actions--inline .memori-button.memori-button--outline:not(:hover, :active) {
+        background-color: var(--memori-secondary-background);
+    }
+
     .memori-table__row-actions-inline-fallback {
         display: inline-flex;
         min-width: 1.125rem;
@@ -508,7 +516,7 @@
 
     .memori-table__row-action-btn--danger:hover {
         border-color: var(--memori-error);
-        background-color: color-mix(in oklch, var(--memori-error), transparent 88%);
+        background-color: color-mix(in oklch, var(--memori-error) 12%, var(--memori-secondary-background));
     }
 
     .memori-table__row-actions-trigger {

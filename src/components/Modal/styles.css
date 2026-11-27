@@ -3,8 +3,9 @@
    BACKDROP
    ============================================ */
 
-    /* Overlay z-index scale: dropdown/select/combobox 1100 → tooltip/popover 1300
-   → drawer 1400 → modal 1500 → stacked 1600 → alert 1700 */
+    /* Overlay z-index scale: drawer 1400 → modal 1500 → stacked 1600
+   → dropdown/select/combobox/autocomplete 1650 → tooltip/popover 1680 → alert 1700.
+   Popups sit above every overlay because they open from inside them. */
     .memori-modal__backdrop {
         position: fixed;
         z-index: calc(var(--memori-z-index-base, 0) + 1500);

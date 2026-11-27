@@ -56,7 +56,7 @@
     .memori-file-dropzone__icon {
         display: inline-flex;
         margin-bottom: var(--memori-spacing-xs);
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
     }
 
     .memori-file-dropzone__title {
@@ -65,7 +65,7 @@
     }
 
     .memori-file-dropzone__browse {
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
         text-decoration: underline;
         text-underline-offset: 3px;
     }

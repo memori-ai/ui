@@ -132,7 +132,7 @@ export interface MemoriUIProviderProps {
    */
   clipContainer?: HTMLElement | null
   /**
-   * Offset added to the overlay z-index scale (1100…1700).
+   * Offset added to the overlay z-index scale (1400…1700).
    * Applied as `--memori-z-index-base` on the portal target elements.
    * @default 0
    */

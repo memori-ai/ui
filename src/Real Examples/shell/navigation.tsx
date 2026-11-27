@@ -29,7 +29,6 @@ export type SectionId =
   | 'board-of-experts'
   | 'virtual-spaces'
   | 'account'
-  | 'badges'
   | 'models'
   | 'uploads'
   | 'feedback'
@@ -95,6 +94,10 @@ export const WORKSPACE_NAV: NavGroup[] = [
   },
 ]
 
+/**
+ * Gruppi nell'ordine del ciclo di vita dell'Agente: cosa sa → cosa sa fare →
+ * dove è pubblicato → come viene usato → configurazione e accessi.
+ */
 export const AGENT_NAV: NavGroup[] = [
   {
     label: 'Conoscenza',
@@ -102,21 +105,11 @@ export const AGENT_NAV: NavGroup[] = [
       { id: 'contents', label: 'Contenuti', icon: <FileText size={ICON} /> },
       { id: 'dictionary', label: 'Dizionario', icon: <BookA size={ICON} /> },
       { id: 'experts', label: 'Esperti', icon: <UsersRound size={ICON} /> },
-    ],
-  },
-  {
-    label: 'Pubblico',
-    items: [
+      // Importa documenti/CSV ed esporta i contenuti: alimenta la conoscenza
       {
-        id: 'conversations',
-        label: 'Conversazioni',
-        icon: <MessagesSquare size={ICON} />,
-      },
-      { id: 'contacts', label: 'Contatti', icon: <UserRound size={ICON} /> },
-      {
-        id: 'statistics',
-        label: 'Statistiche',
-        icon: <BarChart3 size={ICON} />,
+        id: 'import-export',
+        label: 'Import / Export',
+        icon: <Repeat size={ICON} />,
       },
     ],
   },
@@ -125,10 +118,32 @@ export const AGENT_NAV: NavGroup[] = [
     items: [
       { id: 'functions', label: 'Funzioni', icon: <Wrench size={ICON} /> },
       { id: 'mcp', label: 'MCP', icon: <Server size={ICON} /> },
+    ],
+  },
+  {
+    // Canali, embed e API: dove e come l'Agente raggiunge le persone
+    label: 'Pubblicazione',
+    items: [
       {
         id: 'integrations',
         label: 'Integrazioni',
         icon: <Plug size={ICON} />,
+      },
+      { id: 'developer', label: 'Developer', icon: <Code2 size={ICON} /> },
+    ],
+  },
+  {
+    label: 'Monitoraggio',
+    items: [
+      {
+        id: 'conversations',
+        label: 'Conversazioni',
+        icon: <MessagesSquare size={ICON} />,
+      },
+      {
+        id: 'statistics',
+        label: 'Statistiche',
+        icon: <BarChart3 size={ICON} />,
       },
     ],
   },
@@ -140,12 +155,8 @@ export const AGENT_NAV: NavGroup[] = [
         label: 'Impostazioni',
         icon: <Settings size={ICON} />,
       },
-      {
-        id: 'import-export',
-        label: 'Import / Export',
-        icon: <Repeat size={ICON} />,
-      },
-      { id: 'developer', label: 'Developer', icon: <Code2 size={ICON} /> },
+      // Ruoli, inviti e autori: chi può usare o modificare l'Agente
+      { id: 'contacts', label: 'Contatti', icon: <UserRound size={ICON} /> },
     ],
   },
 ]
@@ -178,7 +189,6 @@ export const ADMIN_NAV: NavGroup[] = [
 /** Pages reached from the header (user menu, notifications) rather than the sidebar. */
 const HEADER_PAGES: Partial<Record<SectionId, string>> = {
   account: 'Account',
-  badges: 'Badge',
   feedback: 'Feedback',
   changelog: 'Novità',
   notifications: 'Notifiche',

@@ -328,7 +328,7 @@
     justify-content: center;
     border-radius: 50%;
     background: color-mix(in oklch, var(--memori-primary) 18%, var(--memori-main-background));
-    color: color-mix(in oklch, var(--memori-primary) 60%, var(--memori-text-color));
+    color: color-mix(in oklch, var(--memori-primary-text) 60%, var(--memori-text-color));
     font-size: var(--memori-text-size-sm);
     font-weight: var(--memori-text-weight-bold);
 }
@@ -350,7 +350,7 @@
     min-width: 1.25rem;
     height: 1.25rem;
     background-color: color-mix(in oklch, var(--memori-primary) 14%, var(--memori-main-background));
-    color: color-mix(in oklch, var(--memori-primary) 60%, var(--memori-text-color));
+    color: color-mix(in oklch, var(--memori-primary-text) 60%, var(--memori-text-color));
     font-size: var(--memori-text-size-sm);
 }
 
@@ -360,7 +360,7 @@
     padding: 0 var(--memori-spacing-sm);
     border-radius: var(--memori-radius-full);
     background-color: color-mix(in oklch, var(--memori-primary) 14%, var(--memori-main-background));
-    color: color-mix(in oklch, var(--memori-primary) 60%, var(--memori-text-color));
+    color: color-mix(in oklch, var(--memori-primary-text) 60%, var(--memori-text-color));
     font-size: var(--memori-text-size-xs);
     font-weight: var(--memori-text-weight-semibold);
     line-height: 1.25rem;
@@ -391,6 +391,45 @@
 .inputWithActions > :first-child {
     min-width: 0;
     flex: 1;
+}
+
+/* Tag input: chip dentro il campo, l'input occupa lo spazio residuo */
+.tagField {
+    min-height: 42px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: var(--memori-spacing-xs) var(--memori-spacing-sm);
+    cursor: text;
+    gap: var(--memori-spacing-xs);
+}
+
+.tagFieldInput {
+    min-width: 8rem;
+    flex: 1;
+    padding: var(--memori-spacing-xs);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--memori-text-size-md);
+    outline: none;
+}
+
+.tagFieldInput::placeholder {
+    color: var(--memori-neutral);
+}
+
+.tagFieldCreate {
+    display: inline-flex;
+    align-items: center;
+    color: var(--memori-primary-text);
+    gap: var(--memori-spacing-xs);
+}
+
+.tagFieldEmpty:not(:empty) {
+    padding: var(--memori-spacing-sm) var(--memori-spacing-md);
+    color: var(--memori-neutral);
+    font-size: var(--memori-text-size-sm);
 }
 
 /* Long identifiers (tags): cap at two lines, full value in the title tooltip */
@@ -484,8 +523,14 @@
 }
 
 .appBrandMark {
+    display: block;
     flex-shrink: 0;
-    color: var(--memori-primary);
+    object-fit: contain;
+}
+
+.appAskButton.appAskButton {
+    border-radius: var(--memori-radius-full);
+    margin-right: var(--memori-spacing-xs);
 }
 
 .appHeaderActions {
@@ -567,7 +612,7 @@
 
 .appUserMenuCredits:hover {
     border-color: var(--memori-border-primary);
-    color: var(--memori-primary);
+    color: var(--memori-primary-text);
 }
 
 .appUserMenuCredits:focus-visible {
@@ -677,7 +722,7 @@
 }
 
 .appBackLink:hover {
-    color: var(--memori-primary);
+    color: var(--memori-primary-text);
 }
 
 .appAgentSwitcher.appAgentSwitcher {
@@ -847,8 +892,12 @@
     color: #fff;
 }
 
-.appShellGradientHeader .appBrandMark g {
-    stroke: #fff;
+.appShellGradientHeader .appBrandMark {
+    filter: brightness(0) invert(1);
+}
+
+.appShellGradientHeader .appAskButton.appAskButton {
+    border-color: rgb(255 255 255 / 55%);
 }
 
 .appShellGradientHeader .appHeader button:hover,
@@ -970,12 +1019,90 @@
     .appCrumbs li:has(> [class~='memori-breadcrumbs__step']) {
         display: none;
     }
+
+    /* Tablets and phones: the trail never wraps, long labels ellipsize */
+    .appCrumbs {
+        overflow: hidden;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .appCrumbs :global(.memori-breadcrumbs__list) {
+        flex-wrap: nowrap;
+    }
+
+    .appCrumbs :global(.memori-breadcrumbs__link),
+    .appCrumbs :global(.memori-breadcrumbs__current) {
+        overflow: hidden;
+        min-width: 0;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.appCrumbName {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 @media (width <= 640px) {
     .appUserName,
     .appHeaderDivider,
     .appCrumbAction {
+        display: none;
+    }
+
+    /* Icon only, the label stays as accessible name */
+    .appAskLabel {
+        position: absolute;
+        overflow: hidden;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    /* Breadcrumbs: one row with the agent only. The section is the page
+     * title just below; "Tutti gli agenti" lives in the drawer. */
+    .appCrumbs li:first-child {
+        display: none;
+    }
+
+    .appCrumbs li:has(> :global(.memori-breadcrumbs__link)) {
+        overflow: hidden;
+    }
+
+    .appCrumbs :global(.memori-breadcrumbs__link) {
+        font-weight: var(--memori-text-weight-semibold);
+    }
+
+    .appCrumbs li :global(.memori-breadcrumbs__separator) {
+        display: none;
+    }
+
+    /* Current page stays in the accessible trail, not on screen */
+    .appCrumbs li:has(> :global(.memori-breadcrumbs__current)) {
+        position: absolute;
+        overflow: hidden;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .appAgentModeTabs :global(.memori-tabs__tab) {
+        padding-inline: var(--memori-spacing-sm);
+    }
+
+    /* Tables: no "Righe per pagina" picker on phones, it costs ~90px per
+     * table for a choice nobody makes on a phone. */
+    .appShell :global(.memori-table-pagination__page-size) {
         display: none;
     }
 }
@@ -1039,7 +1166,7 @@
     border: 3px solid var(--memori-main-background);
     border-radius: 50%;
     background: color-mix(in oklch, var(--memori-primary) 18%, var(--memori-main-background));
-    color: color-mix(in oklch, var(--memori-primary) 60%, var(--memori-text-color));
+    color: color-mix(in oklch, var(--memori-primary-text) 60%, var(--memori-text-color));
     font-size: var(--memori-text-size-lg);
     font-weight: var(--memori-text-weight-bold);
     transform: translateX(-50%);
@@ -1136,7 +1263,7 @@
     border: 2px dashed var(--memori-border-color);
     border-radius: var(--memori-radius-control);
     background: transparent;
-    color: var(--memori-primary);
+    color: var(--memori-primary-text);
     cursor: pointer;
     font: inherit;
     font-weight: var(--memori-text-weight-bold);
@@ -1260,7 +1387,7 @@ button.createTile:hover {
 }
 
 .sliderLabelActive {
-    color: var(--memori-primary);
+    color: var(--memori-primary-text);
     font-weight: var(--memori-text-weight-semibold);
 }
 
@@ -1316,7 +1443,7 @@ button.createTile:hover {
     border: 3px solid var(--memori-main-background);
     border-radius: 50%;
     background: color-mix(in oklch, var(--memori-primary) 18%, var(--memori-main-background));
-    color: color-mix(in oklch, var(--memori-primary) 60%, var(--memori-text-color));
+    color: color-mix(in oklch, var(--memori-primary-text) 60%, var(--memori-text-color));
     font-weight: var(--memori-text-weight-bold);
 }
 
@@ -1343,7 +1470,7 @@ button.createTile:hover {
     justify-content: center;
     border-radius: var(--memori-radius-control);
     background: color-mix(in oklch, var(--memori-primary) 12%, var(--memori-main-background));
-    color: var(--memori-primary);
+    color: var(--memori-primary-text);
 }
 
 .extensionText {
@@ -1362,6 +1489,147 @@ button.createTile:hover {
     flex-wrap: wrap;
     align-items: center;
     font-weight: var(--memori-text-weight-semibold);
+    gap: var(--memori-spacing-sm);
+}
+
+/* MCP connessi */
+.mcpCard,
+.mcpCard > :global(.memori-card__body),
+.mcpCard > :global(.memori-card__body) > :global(.memori-spin) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.mcpCardBody {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--memori-spacing-md);
+    gap: var(--memori-spacing-md);
+}
+
+.mcpCardHeader {
+    display: flex;
+    align-items: center;
+    gap: var(--memori-spacing-md);
+}
+
+.mcpMonogram {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: var(--memori-border) solid var(--memori-border-color);
+    border-radius: var(--memori-radius-control);
+    background: var(--memori-main-background);
+    color: var(--memori-text-color);
+    font-size: var(--memori-text-size-sm);
+    font-weight: var(--memori-text-weight-bold);
+    letter-spacing: 0.02em;
+}
+
+.mcpCardHeading {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+}
+
+.mcpCardTitle {
+    overflow: hidden;
+    margin: 0;
+    color: var(--memori-text-color);
+    font-size: var(--memori-text-size-md);
+    font-weight: var(--memori-text-weight-semibold);
+    line-height: var(--memori-text-line-tight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mcpCardSource {
+    color: var(--memori-neutral);
+    font-size: var(--memori-text-size-sm);
+}
+
+.mcpMenuTrigger {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--memori-radius-control);
+    background: transparent;
+    color: var(--memori-neutral);
+    cursor: pointer;
+}
+
+.mcpMenuTrigger:hover,
+.mcpMenuTrigger[data-popup-open] {
+    background: var(--memori-main-background);
+    color: var(--memori-text-color);
+}
+
+.mcpMenuTrigger:focus-visible {
+    box-shadow: var(--memori-focus-ring);
+    outline: none;
+}
+
+.mcpMenuDanger {
+    color: var(--memori-error);
+}
+
+.mcpCardDescription {
+    margin: 0;
+    color: var(--memori-text-color);
+    font-size: var(--memori-text-size-sm);
+    line-height: var(--memori-text-line-normal);
+}
+
+.mcpMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    color: var(--memori-neutral);
+    font-size: var(--memori-text-size-sm);
+    gap: var(--memori-spacing-xs) var(--memori-spacing-sm);
+    list-style: none;
+}
+
+.mcpMeta li + li::before {
+    margin-right: var(--memori-spacing-sm);
+    content: '·';
+}
+
+.mcpUpdate {
+    display: flex;
+    align-items: center;
+    padding: var(--memori-spacing-xs) var(--memori-spacing-sm);
+    border-radius: var(--memori-radius-control);
+    background: color-mix(in oklch, var(--memori-primary) 8%, transparent);
+    color: var(--memori-primary-text);
+    font-size: var(--memori-text-size-sm);
+    gap: var(--memori-spacing-sm);
+}
+
+.mcpUpdateText {
+    flex: 1;
+    color: var(--memori-text-color);
+}
+
+.mcpCardFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--memori-spacing-sm) var(--memori-spacing-md);
+    border-top: var(--memori-border) solid var(--memori-border-color);
     gap: var(--memori-spacing-sm);
 }
 
@@ -1424,17 +1692,23 @@ button.createTile:hover {
     }
 }
 
+/* --app-crumb-bar-height: set by AgentBreadcrumbs on the scroll container;
+ * unset in drawers and layouts without the crumb bar. */
 .settingsNav {
     position: sticky;
     z-index: 1;
-    top: 3rem;
+    top: var(--app-crumb-bar-height, 0);
     align-self: start;
     padding-block: var(--memori-spacing-xs);
 }
 
-/* Phones: the pinned row scrolls over content, so it needs a backdrop */
+/* Phones: the pinned row scrolls over content, so it needs a backdrop.
+ * align-self: stretch, otherwise `start` sizes the row to its max-content
+ * width and the whole page scrolls sideways instead of the chip row. */
 @media (width <= 48rem) {
     .settingsNav {
+        min-width: 0;
+        align-self: stretch;
         background-color: var(--memori-main-background);
     }
 }
@@ -1445,25 +1719,6 @@ button.createTile:hover {
 
 .settingsEmbed .formStack {
     max-width: 48rem;
-}
-
-.autosaveBar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--memori-spacing-sm);
-}
-
-.autosaveBadge {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px var(--memori-spacing-sm);
-    border-radius: var(--memori-radius-full);
-    background: color-mix(in oklch, var(--memori-success) 14%, var(--memori-main-background));
-    color: color-mix(in oklch, var(--memori-success) 55%, var(--memori-text-color));
-    font-size: var(--memori-text-size-xs);
-    font-weight: var(--memori-text-weight-medium);
-    gap: var(--memori-spacing-xs);
 }
 
 /* Home */
@@ -1508,7 +1763,7 @@ button.createTile:hover {
 }
 
 .urlLink {
-    color: var(--memori-primary);
+    color: var(--memori-primary-text);
     font-size: var(--memori-text-size-sm);
     overflow-wrap: anywhere;
 }
@@ -1517,7 +1772,7 @@ button.createTile:hover {
     display: inline-flex;
     padding: var(--memori-spacing-xs);
     border-radius: var(--memori-radius-control);
-    color: var(--memori-primary);
+    color: var(--memori-primary-text);
 }
 
 .iconLink:focus-visible {
@@ -1543,7 +1798,7 @@ button.createTile:hover {
 .inlineLinks a {
     display: inline-flex;
     align-items: center;
-    color: var(--memori-primary);
+    color: var(--memori-primary-text);
     gap: 4px;
 }
 
@@ -1911,4 +2166,24 @@ button.createTile:hover {
     align-items: center;
     justify-content: space-between;
     gap: var(--memori-spacing-sm);
+}
+
+/* Phone overrides that must follow the base rules above */
+@media (width <= 640px) {
+    /* Less top air: the page title is the first thing under the chrome */
+    .dashboardMain .page {
+        padding-top: var(--memori-spacing-lg);
+    }
+
+    /* Home: the "Crea" tile becomes a compact row instead of a 16rem card */
+    .createTile {
+        min-height: 3.5rem;
+        flex-flow: row wrap;
+        padding: var(--memori-spacing-sm) var(--memori-spacing-md);
+    }
+
+    .createTile svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
 }

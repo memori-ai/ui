@@ -125,11 +125,11 @@
     }
 
     .memori-autocomplete__portal {
-        z-index: calc(var(--memori-z-index-base, 0) + 1100);
+        z-index: calc(var(--memori-z-index-base, 0) + 1650);
     }
 
     .memori-autocomplete__positioner {
-        z-index: calc(var(--memori-z-index-base, 0) + 1100);
+        z-index: calc(var(--memori-z-index-base, 0) + 1650);
     }
 
     .memori-autocomplete__popup {
@@ -227,7 +227,7 @@
     }
 
     .memori-autocomplete__item[data-selected]:not([data-disabled]) {
-        color: var(--memori-primary-active);
+        color: var(--memori-primary-text-active);
         font-weight: var(--memori-text-weight-medium);
     }
 

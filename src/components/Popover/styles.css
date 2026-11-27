@@ -77,7 +77,7 @@
    ============================================ */
 
     .memori-popover__positioner {
-        z-index: calc(var(--memori-z-index-base, 0) + 1300);
+        z-index: calc(var(--memori-z-index-base, 0) + 1680);
     }
 
     /* ============================================

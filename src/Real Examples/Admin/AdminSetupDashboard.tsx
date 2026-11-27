@@ -85,7 +85,6 @@ export function AdminSetupDashboard() {
               defaultChecked
               label="Abilita Virtual Spaces"
             />
-            <Switch label="Abilita Badges" />
             <Button
               type="button"
               variant="primary"

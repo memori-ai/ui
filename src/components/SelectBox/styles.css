@@ -54,14 +54,14 @@
         opacity: 0.7;
     }
 
-    /* Above Drawer/Modal/Dropdown (z-index 1001) so dropdown appears on top when inside overlays */
+    /* Above Drawer/Modal (stacked included) so the menu opens on top inside overlays */
     .memori-select__portal {
-        z-index: calc(var(--memori-z-index-base, 0) + 1100);
+        z-index: calc(var(--memori-z-index-base, 0) + 1650);
     }
 
     /* The positioner is the element with position:fixed and coordinates – it must have z-index */
     .memori-select__positioner {
-        z-index: calc(var(--memori-z-index-base, 0) + 1100);
+        z-index: calc(var(--memori-z-index-base, 0) + 1650);
     }
 
     /* microinteraction: trigger press — transform gated for reduced-motion users */
@@ -175,7 +175,7 @@
 
     .memori-select__item[data-selected] {
         background-color: var(--memori-primary-subtle);
-        color: var(--memori-primary-active);
+        color: var(--memori-primary-text-active);
         font-weight: var(--memori-text-weight-medium);
     }
 
@@ -188,7 +188,7 @@
     .memori-select__check-icon {
         width: 24px;
         height: 24px;
-        color: var(--memori-primary-active);
+        color: var(--memori-primary-text-active);
     }
 
     @media (prefers-reduced-motion: reduce) {

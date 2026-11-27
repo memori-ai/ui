@@ -29,7 +29,7 @@
         justify-content: center;
         border-radius: var(--memori-radius-surface);
         background-color: var(--memori-primary-subtle);
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
     }
 
     .memori-section__icon svg {

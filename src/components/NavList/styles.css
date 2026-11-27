@@ -69,7 +69,7 @@
     .memori-nav-list__item--active,
     .memori-nav-list__item--active:hover:not(:disabled) {
         background-color: color-mix(in oklch, var(--memori-primary) 14%, transparent);
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
         font-weight: var(--memori-text-weight-medium);
     }
 
@@ -80,7 +80,7 @@
     }
 
     .memori-nav-list__item--active .memori-nav-list__icon {
-        color: var(--memori-primary);
+        color: var(--memori-primary-text);
     }
 
     .memori-nav-list__text {

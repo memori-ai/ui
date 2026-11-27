@@ -111,11 +111,11 @@
    ============================================ */
 
     .memori-combobox__portal {
-        z-index: calc(var(--memori-z-index-base, 0) + 1100);
+        z-index: calc(var(--memori-z-index-base, 0) + 1650);
     }
 
     .memori-combobox__positioner {
-        z-index: calc(var(--memori-z-index-base, 0) + 1100);
+        z-index: calc(var(--memori-z-index-base, 0) + 1650);
     }
 
     /* ============================================
@@ -267,7 +267,7 @@
     }
 
     .memori-combobox__item[data-selected] {
-        color: var(--memori-primary-active);
+        color: var(--memori-primary-text-active);
         font-weight: var(--memori-text-weight-medium);
     }
 

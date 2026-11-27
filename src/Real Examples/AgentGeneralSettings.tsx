@@ -1,5 +1,6 @@
-import React, { useState } from 'react'
-import { Copy, KeyRound } from 'lucide-react'
+import React, { useMemo, useRef, useState } from 'react'
+import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
+import { KeyRound, Plus, X } from 'lucide-react'
 import { InfoHint } from '../components/InfoHint'
 import { Divider } from '../components/Divider'
 import { Button } from '../components/Button'
@@ -11,14 +12,29 @@ import { Radio, RadioGroup } from '../components/Radio'
 import { SelectBox } from '../components/SelectBox'
 import { Slider } from '../components/Slider'
 import { Switch } from '../components/Switch'
-import { Tag } from '../components/Tag'
 import { Textarea } from '../components/Textarea'
 import { Tooltip } from '../components/Tooltip'
 import '../components/Input/styles.css'
+import '../components/Tag/styles.css'
+import '../components/Combobox/styles.css'
 import { Callout } from '../components/Callout'
+import { useMemoriTheme, usePortalContainer } from '../theme/MemoriUIProvider'
 import styles from './realExamples.module.css'
 
 const DESCRIPTION_MAX = 200
+
+const CATEGORY_SUGGESTIONS = [
+  'Demo',
+  'Supporto',
+  'Assistenza clienti',
+  'E-commerce',
+  'Formazione',
+  'HR',
+  'Marketing',
+  'Turismo',
+]
+
+const CREATE_PREFIX = '__create__:'
 
 const languageOptions = [
   { value: 'it', label: 'Italiano' },
@@ -38,7 +54,147 @@ const CONFIDENCE_LEVELS = [
   'Molto alta',
 ] as const
 
-type Privacy = 'PUBLIC' | 'PRIVATE' | 'SECRET'
+type Privacy = 'PUBLIC' | 'PRIVATE'
+
+type CategoryTagsFieldProps = {
+  value: string[]
+  onChange: (value: string[]) => void
+  suggestions: string[]
+}
+
+/**
+ * Multi-select creatable: i tag stanno dentro il campo, Invio o virgola
+ * creano un nuovo tag, Backspace a campo vuoto rimuove l'ultimo.
+ */
+function CategoryTagsField({
+  value,
+  onChange,
+  suggestions,
+}: CategoryTagsFieldProps) {
+  const [query, setQuery] = useState('')
+  const fieldRef = useRef<HTMLDivElement>(null)
+  const portalContainer = usePortalContainer()
+  const theme = useMemoriTheme()
+  const trimmed = query.trim()
+
+  const items = useMemo(() => {
+    const available = suggestions.filter(s => !value.includes(s))
+    const exists = [...suggestions, ...value].some(
+      s => s.toLowerCase() === trimmed.toLowerCase(),
+    )
+    return trimmed && !exists
+      ? [...available, `${CREATE_PREFIX}${trimmed}`]
+      : available
+  }, [suggestions, value, trimmed])
+
+  const commit = (next: string[]) => {
+    const normalized = next.map(v =>
+      v.startsWith(CREATE_PREFIX) ? v.slice(CREATE_PREFIX.length) : v,
+    )
+    onChange(Array.from(new Set(normalized)))
+    setQuery('')
+  }
+
+  return (
+    <BaseCombobox.Root<string, true>
+      multiple
+      items={items}
+      value={value}
+      onValueChange={next => commit(next)}
+      inputValue={query}
+      onInputValueChange={setQuery}
+      itemToStringLabel={item =>
+        item.startsWith(CREATE_PREFIX) ? item.slice(CREATE_PREFIX.length) : item
+      }
+      autoHighlight
+    >
+      <BaseCombobox.Chips
+        ref={fieldRef}
+        className={`memori-input memori-input--default ${styles.tagField}`}
+      >
+        <BaseCombobox.Value>
+          {(selected: string[]) =>
+            selected.map(category => (
+              <BaseCombobox.Chip
+                key={category}
+                className="memori-tag memori-tag--default memori-tag--md"
+                aria-label={category}
+              >
+                <span className="memori-tag__content">{category}</span>
+                <BaseCombobox.ChipRemove
+                  className="memori-tag__close"
+                  aria-label={`Rimuovi ${category}`}
+                >
+                  <X
+                    className="memori-tag__close-icon"
+                    aria-hidden
+                  />
+                </BaseCombobox.ChipRemove>
+              </BaseCombobox.Chip>
+            ))
+          }
+        </BaseCombobox.Value>
+        <BaseCombobox.Input
+          className={styles.tagFieldInput}
+          placeholder={value.length === 0 ? 'Aggiungi una categoria' : ''}
+          aria-label="Categorie"
+          onKeyDown={e => {
+            if (e.key === ',' && trimmed) {
+              e.preventDefault()
+              commit([...value, trimmed])
+            }
+          }}
+        />
+      </BaseCombobox.Chips>
+      <BaseCombobox.Portal container={portalContainer ?? undefined}>
+        <BaseCombobox.Positioner
+          className="memori-combobox__positioner"
+          anchor={fieldRef}
+          sideOffset={8}
+          side="bottom"
+          align="start"
+          data-theme={theme}
+        >
+          <BaseCombobox.Popup
+            className="memori-combobox__popup"
+            data-theme={theme}
+          >
+            <BaseCombobox.Empty className={styles.tagFieldEmpty}>
+              Digita per creare una categoria
+            </BaseCombobox.Empty>
+            <BaseCombobox.List className="memori-combobox__list">
+              {(item: string) =>
+                item.startsWith(CREATE_PREFIX) ? (
+                  <BaseCombobox.Item
+                    key={item}
+                    value={item}
+                    className="memori-combobox__item"
+                  >
+                    <span className={styles.tagFieldCreate}>
+                      <Plus
+                        size={16}
+                        aria-hidden
+                      />
+                      Crea &quot;{item.slice(CREATE_PREFIX.length)}&quot;
+                    </span>
+                  </BaseCombobox.Item>
+                ) : (
+                  <BaseCombobox.Item
+                    key={item}
+                    value={item}
+                    className="memori-combobox__item"
+                  >
+                    <span className="memori-combobox__item-text">{item}</span>
+                  </BaseCombobox.Item>
+                )
+              }
+            </BaseCombobox.List>
+          </BaseCombobox.Popup>
+        </BaseCombobox.Positioner>
+      </BaseCombobox.Portal>
+    </BaseCombobox.Root>
+  )
+}
 
 type AgentGeneralSettingsProps = {
   /** Jump to another settings section (e.g. "IA" from the description hint) */
@@ -59,7 +215,6 @@ export function AgentGeneralSettings({
   const [needsLogin, setNeedsLogin] = useState(false)
   const [password, setPassword] = useState('')
   const [categories, setCategories] = useState(['Demo', 'Supporto'])
-  const [categoryDraft, setCategoryDraft] = useState('')
   const [nsfw, setNsfw] = useState(false)
   const [nsfwConfirmOpen, setNsfwConfirmOpen] = useState(false)
   const [needsPosition, setNeedsPosition] = useState(false)
@@ -71,14 +226,6 @@ export function AgentGeneralSettings({
   const [confidence, setConfidence] = useState(2)
 
   const charsLeft = DESCRIPTION_MAX - description.length
-
-  const addCategory = () => {
-    const value = categoryDraft.trim()
-    if (value && !categories.includes(value)) {
-      setCategories([...categories, value])
-    }
-    setCategoryDraft('')
-  }
 
   return (
     <div className={styles.page}>
@@ -137,15 +284,11 @@ export function AgentGeneralSettings({
             aria-label="Descrizione pubblica"
           />
         </FieldGroup>
-        <div
-          className={
-            charsLeft < 0 ? styles.textareaFooterError : styles.textareaFooter
-          }
-        >
-          {charsLeft < 0
-            ? `${-charsLeft} caratteri oltre il limite`
-            : `${charsLeft} caratteri rimanenti`}
-        </div>
+        {charsLeft < 0 ? (
+          <div className={styles.textareaFooterError}>
+            {`${-charsLeft} caratteri oltre il limite`}
+          </div>
+        ) : null}
 
         <FieldGroup
           label="Visibilità"
@@ -166,32 +309,13 @@ export function AgentGeneralSettings({
               value="PRIVATE"
               label="Privato"
             />
-            <Radio
-              value="SECRET"
-              label="Segreto"
-            />
           </RadioGroup>
         </FieldGroup>
 
-        {privacy === 'SECRET' ? (
-          <Callout
-            severity="warning"
-            title="Token di recupero"
-          >
-            Con un Agente segreto, è necessario memorizzare i token di recupero.
-            Questi sono codici numerici, generati automaticamente, che
-            permettono di recuperare i contenuti se dimentichi la password.
-          </Callout>
-        ) : null}
-
-        {privacy !== 'PUBLIC' ? (
+        {privacy === 'PRIVATE' ? (
           <FieldGroup
             label="Password"
-            helperText={
-              privacy === 'SECRET'
-                ? "L'Agente utilizza la cifratura forte: non siamo in possesso della tua password."
-                : 'Condividi la password con chi vuoi far accedere all’Agente.'
-            }
+            helperText="Condividi la password con chi vuoi far accedere all’Agente."
           >
             <div className={styles.inputWithActions}>
               <Input
@@ -256,44 +380,12 @@ export function AgentGeneralSettings({
           label="Categorie"
           helperText="Le categorie aiutano gli utenti a trovare il tuo Agente in homepage."
         >
-          <div className={styles.inputWithActions}>
-            <Input
-              fullWidth
-              value={categoryDraft}
-              onChange={e => setCategoryDraft(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  addCategory()
-                }
-              }}
-              placeholder="Digita per aggiungere una categoria"
-              aria-label="Nuova categoria"
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="md"
-              onClick={addCategory}
-            >
-              Aggiungi
-            </Button>
-          </div>
+          <CategoryTagsField
+            value={categories}
+            onChange={setCategories}
+            suggestions={CATEGORY_SUGGESTIONS}
+          />
         </FieldGroup>
-        {categories.length > 0 ? (
-          <div className={styles.pillGroup}>
-            {categories.map(c => (
-              <Tag
-                key={c}
-                closable
-                closeLabel={`Rimuovi ${c}`}
-                onClose={() => setCategories(categories.filter(x => x !== c))}
-              >
-                {c}
-              </Tag>
-            ))}
-          </div>
-        ) : null}
 
         <div>
           <Switch
@@ -438,44 +530,6 @@ export function AgentGeneralSettings({
                 si sa cosa si sta facendo.
               </Callout>
             ) : null}
-
-            <fieldset className={styles.fieldset}>
-              <legend className={styles.sectionTitle}>
-                Badge: Integrazione con DCM
-              </legend>
-              <div className={styles.formStack}>
-                <FieldGroup label="Utente DCM">
-                  <Input fullWidth />
-                </FieldGroup>
-                <FieldGroup label="Secret">
-                  <div className={styles.inputWithActions}>
-                    <Input
-                      type="password"
-                      fullWidth
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      shape="circle"
-                      aria-label="Copia secret"
-                      icon={
-                        <Copy
-                          size={16}
-                          aria-hidden
-                        />
-                      }
-                    />
-                  </div>
-                </FieldGroup>
-                <FieldGroup
-                  label="App Context"
-                  helperText="Se si vuole abilitare l'integrazione con DCM, è necessario compilare tutti i campi"
-                >
-                  <Input fullWidth />
-                </FieldGroup>
-              </div>
-            </fieldset>
           </div>
         </Collapsible>
       </div>

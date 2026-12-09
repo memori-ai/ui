@@ -37,6 +37,16 @@ const meta = {
         type: 'text',
       },
     },
+    confirmVariant: {
+      control: 'inline-radio',
+      options: ['primary', 'danger'],
+      description: 'Visual variant for the confirm button',
+    },
+    initialFocus: {
+      control: 'inline-radio',
+      options: [undefined, 'cancel', 'confirm'],
+      description: 'Action button focused when the dialog opens',
+    },
     loading: {
       control: 'boolean',
       description: 'Disables actions and shows loading on confirm',
@@ -257,6 +267,21 @@ export const Loading: Story = {
     confirmText: 'Delete',
     cancelText: 'Cancel',
     loading: true,
+  },
+}
+
+export const DangerWithCancelFocus: Story = {
+  args: {
+    isOpen: true,
+    onClose: () => {},
+    onConfirm: () => {},
+    title: 'Delete Item',
+    message:
+      'Are you sure you want to delete this item? This action cannot be undone.',
+    confirmText: 'Delete',
+    cancelText: 'Cancel',
+    confirmVariant: 'danger',
+    initialFocus: 'cancel',
   },
 }
 

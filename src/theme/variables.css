@@ -73,6 +73,12 @@
         --memori-error-active: color-mix(in oklch, var(--memori-error), black 20%);
         --memori-error-content: oklch(20% 0.05 240deg);
         --memori-error-text: oklch(54% 0.24 28deg);
+
+        /* Solid danger button: darker red so white text reaches WCAG AA (4.5:1) */
+        --memori-error-solid: oklch(56% 0.3 30deg);
+        --memori-error-solid-hover: color-mix(in oklch, var(--memori-error-solid), black 15%);
+        --memori-error-solid-active: color-mix(in oklch, var(--memori-error-solid), black 20%);
+        --memori-error-solid-content: oklch(99% 0.01 250deg);
         --memori-info: oklch(70% 0.2 220deg);
         --memori-info-content: oklch(99% 0.01 220deg);
 
@@ -242,6 +248,12 @@
         --memori-error-active: color-mix(in oklch, var(--memori-error), white 22%);
         --memori-error-content: oklch(16% 0.04 240deg);
         --memori-error-text: oklch(76% 0.18 28deg);
+
+        /* Solid danger button: darker red so white text reaches WCAG AA (4.5:1) */
+        --memori-error-solid: oklch(56% 0.3 30deg);
+        --memori-error-solid-hover: color-mix(in oklch, var(--memori-error-solid), black 15%);
+        --memori-error-solid-active: color-mix(in oklch, var(--memori-error-solid), black 20%);
+        --memori-error-solid-content: oklch(99% 0.01 250deg);
         --memori-info: oklch(72% 0.16 220deg);
         --memori-info-content: oklch(16% 0.05 220deg);
 

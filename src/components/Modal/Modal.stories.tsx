@@ -1,6 +1,6 @@
 import React from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import Modal, { type ModalProps } from './Modal'
 import Button from '../Button'
 import { FixedSurface } from '../../../.storybook/decorators'
@@ -14,6 +14,13 @@ const meta = {
       control: {
         type: 'text',
       },
+    },
+    titleSize: {
+      control: {
+        type: 'select',
+      },
+      options: ['md', 'lg', 'xl', '2xl', '3xl'],
+      table: { defaultValue: { summary: 'xl' } },
     },
     description: {
       control: {
@@ -307,8 +314,131 @@ export const OpenInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const body = within(canvasElement.ownerDocument.body)
-    await userEvent.click(canvas.getByRole('button', { name: /open modal/i }))
+    const trigger = canvas.getByRole('button', { name: /open modal/i })
+    await userEvent.click(trigger)
     await expect(await body.findByRole('dialog')).toBeInTheDocument()
+    const backdrop = canvasElement.ownerDocument.querySelector(
+      '.memori-modal__backdrop',
+    )
+    await expect(getComputedStyle(backdrop!).backgroundColor).toMatch(
+      /^(color\(srgb 0 0 0 \/ 0\.35\)|rgba\(0, 0, 0, 0\.35\))$/,
+    )
     await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(body.queryByRole('dialog')).toBeNull())
+    await expect(trigger).toHaveFocus()
+  },
+}
+
+const CUSTOM_BACKDROP =
+  'color-mix(in srgb, var(--memori-primary) 30%, transparent)'
+
+/**
+ * Hosts restyle the backdrop through `--memori-modal-backdrop-background` only
+ * (set it to `transparent` to remove the tint). The blur token still applies.
+ */
+export const CustomBackdrop: Story = {
+  args: {
+    open: true,
+    closable: true,
+    title: 'Custom backdrop',
+    children: (
+      <p>
+        <code>--memori-modal-backdrop-background</code> is set on{' '}
+        <code>body</code>.
+      </p>
+    ),
+  },
+  decorators: [
+    Story => {
+      React.useLayoutEffect(() => {
+        const { style } = document.body
+        style.setProperty('--memori-modal-backdrop-background', CUSTOM_BACKDROP)
+        return () => {
+          style.removeProperty('--memori-modal-backdrop-background')
+        }
+      }, [])
+      return <Story />
+    },
+  ],
+  play: async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument
+    await within(doc.body).findByRole('dialog')
+    const probe = doc.createElement('div')
+    probe.style.backgroundColor = CUSTOM_BACKDROP
+    doc.body.append(probe)
+    const expected = getComputedStyle(probe).backgroundColor
+    probe.remove()
+    const backdrop = doc.querySelector('.memori-modal__backdrop')
+    await expect(getComputedStyle(backdrop!).backgroundColor).toBe(expected)
+  },
+}
+
+/** Long titles wrap and keep clear of the close button (check at 375px). */
+export const LongTitle: Story = {
+  args: {
+    open: true,
+    closable: true,
+    title: 'Delete the selected Agent and all of its conversations permanently',
+    children: <p>The title wraps instead of running under the close button.</p>,
+  },
+  play: async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument
+    const dialog = await within(doc.body).findByRole('dialog')
+    const title = dialog.querySelector('.memori-modal__title')!
+    const close = dialog
+      .querySelector('.memori-modal__close')!
+      .getBoundingClientRect()
+    const textRight =
+      title.getBoundingClientRect().right -
+      parseFloat(getComputedStyle(title).paddingRight)
+    await expect(textRight).toBeLessThanOrEqual(close.left)
+  },
+}
+
+/** `titleSize` picks a step of the `--memori-text-size-*` scale (default `xl`). */
+export const TitleSize: Story = {
+  args: {
+    open: true,
+    closable: true,
+    title: 'Larger title',
+    titleSize: '2xl',
+    children: <p>The title uses --memori-text-size-2xl (24px).</p>,
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole(
+      'dialog',
+    )
+    const title = within(dialog).getByRole('heading', { name: 'Larger title' })
+    await expect(getComputedStyle(title).fontSize).toBe('24px')
+  },
+}
+
+/** A second modal opened from the first one (`stacking="stacked"`). */
+export const Stacked: Story = {
+  render: () => {
+    const [outer, setOuter] = React.useState(true)
+    const [inner, setInner] = React.useState(true)
+    return (
+      <>
+        <Button onClick={() => setOuter(true)}>Open Modal</Button>
+        <Modal
+          open={outer}
+          onOpenChange={setOuter}
+          title="Agent settings"
+        >
+          <p>Opening a nested modal adds a second backdrop on top.</p>
+          <Button onClick={() => setInner(true)}>Open nested modal</Button>
+        </Modal>
+        <Modal
+          open={inner}
+          onOpenChange={setInner}
+          stacking="stacked"
+          size="sm"
+          title="Discard changes?"
+        >
+          <p>The stacked modal follows the same backdrop and title rules.</p>
+        </Modal>
+      </>
+    )
   },
 }

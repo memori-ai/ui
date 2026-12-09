@@ -42,6 +42,12 @@ export interface ModalProps extends Omit<
   title?: React.ReactNode
 
   /**
+   * Title font size, mapped to the `--memori-text-size-*` scale
+   * @default 'xl'
+   */
+  titleSize?: 'md' | 'lg' | 'xl' | '2xl' | '3xl'
+
+  /**
    * Modal description/subtitle displayed below the title
    */
   description?: React.ReactNode
@@ -278,6 +284,7 @@ export const Modal = React.forwardRef<HTMLDivElement, ModalProps>(
       onOpenChange,
       onClose,
       title,
+      titleSize = 'xl',
       description,
       children,
       footer,
@@ -476,7 +483,11 @@ export const Modal = React.forwardRef<HTMLDivElement, ModalProps>(
                 {title && (
                   <Dialog.Title
                     id={titleId}
-                    className={cx('memori-modal__title', titleClassName)}
+                    className={cx(
+                      'memori-modal__title',
+                      titleSize !== 'xl' && `memori-modal__title--${titleSize}`,
+                      titleClassName,
+                    )}
                   >
                     {title}
                   </Dialog.Title>

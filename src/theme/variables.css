@@ -161,6 +161,9 @@
         --memori-skeleton-base: color-mix(in oklch, var(--memori-primary), white 85%);
         --memori-skeleton-highlight: color-mix(in oklch, var(--memori-primary), white 75%);
         --memori-blur-background: 10px;
+
+        /* Modal backdrop tint, combined with --memori-blur-background. Set to `transparent` to drop it. */
+        --memori-modal-backdrop-background: color-mix(in srgb, #000 35%, transparent);
         --memori-button-padding: 0.5rem 1.5rem;
         --memori-button-box-shadow: var(--memori-shadow-xs);
 
@@ -274,7 +277,8 @@
 
         /* Theme-invariant (inherits from :root): spacing scale, motion, typography scale, font-family,
            modal size tokens, radius scale, --memori-border, --memori-layout-max-width,
-           --memori-blur-background px value.
+           --memori-blur-background px value, --memori-modal-backdrop-background (the backdrop
+           carries data-theme itself, so a dark value here would reset a host override).
            --memori-skeleton-row-index is not a design token: TableBody sets it per skeleton
            row so the shimmer stagger can be computed in CSS. */
     }

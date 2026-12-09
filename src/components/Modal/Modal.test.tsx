@@ -128,6 +128,34 @@ it('renders Modal with custom widths unchanged', () => {
   expect(container).toMatchSnapshot()
 })
 
+it('keeps the default title size when titleSize is not set', () => {
+  const { getByRole } = render(
+    <Modal
+      open={true}
+      onOpenChange={vi.fn()}
+      title="Title"
+    />,
+  )
+  const title = getByRole('heading', { name: 'Title' })
+  expect(title).toHaveClass('memori-modal__title')
+  expect(title.className).not.toMatch(/memori-modal__title--/)
+})
+
+it('applies the requested title size', () => {
+  const { getByRole } = render(
+    <Modal
+      open={true}
+      onOpenChange={vi.fn()}
+      title="Title"
+      titleSize="2xl"
+    />,
+  )
+  expect(getByRole('heading', { name: 'Title' })).toHaveClass(
+    'memori-modal__title',
+    'memori-modal__title--2xl',
+  )
+})
+
 it('default close button exposes accessible label', () => {
   const { getByRole } = render(
     <Modal

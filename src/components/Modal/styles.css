@@ -15,6 +15,7 @@
         height: 100%;
         animation: memori-modal-fade-in var(--memori-motion-duration-normal) var(--memori-motion-ease-out);
         backdrop-filter: blur(var(--memori-blur-background));
+        background-color: var(--memori-modal-backdrop-background);
     }
 
     .memori-modal__backdrop[data-state='closed'] {
@@ -195,6 +196,28 @@
         font-size: var(--memori-text-size-xl);
         font-weight: var(--memori-text-weight-semibold);
         line-height: var(--memori-text-line-tight);
+        overflow-wrap: anywhere;
+    }
+
+    .memori-modal__title--md {
+        font-size: var(--memori-text-size-md);
+    }
+
+    .memori-modal__title--lg {
+        font-size: var(--memori-text-size-lg);
+    }
+
+    .memori-modal__title--2xl {
+        font-size: var(--memori-text-size-2xl);
+    }
+
+    .memori-modal__title--3xl {
+        font-size: var(--memori-text-size-3xl);
+    }
+
+    /* The close button is absolutely positioned over the popup's top-right corner. */
+    .memori-modal__popup:has(> .memori-modal__close, > .memori-modal__close-slot) .memori-modal__title {
+        padding-right: calc(var(--memori-icon-button-size) + var(--memori-spacing-sm));
     }
 
     /* ============================================

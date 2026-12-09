@@ -1,5 +1,13 @@
 
 
+## [2.1.0](https://github.com/memori-ai/ui/compare/v2.0.7...v2.1.0) (2026-12-09)
+
+
+### Features
+
+* **Modal:** backdrop tint token and titleSize prop ([0ddc2f0](https://github.com/memori-ai/ui/commit/0ddc2f0991a330fbb335705a926c827cdda726da))
+* **real-examples:** add Chiedi a Manuela assistant, real Aisuru logo, remove badges ([7192993](https://github.com/memori-ai/ui/commit/7192993fbe448298e88a962923307b3940e4a90c))
+
 ## [2.0.7](https://github.com/memori-ai/ui/compare/v2.0.6...v2.0.7) (2026-11-09)
 
 

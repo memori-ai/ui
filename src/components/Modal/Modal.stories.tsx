@@ -370,6 +370,7 @@ export const CustomBackdrop: Story = {
     probe.remove()
     const backdrop = doc.querySelector('.memori-modal__backdrop')
     await expect(getComputedStyle(backdrop!).backgroundColor).toBe(expected)
+    await userEvent.keyboard('{Escape}')
   },
 }
 
@@ -392,6 +393,7 @@ export const LongTitle: Story = {
       title.getBoundingClientRect().right -
       parseFloat(getComputedStyle(title).paddingRight)
     await expect(textRight).toBeLessThanOrEqual(close.left)
+    await userEvent.keyboard('{Escape}')
   },
 }
 
@@ -410,6 +412,7 @@ export const TitleSize: Story = {
     )
     const title = within(dialog).getByRole('heading', { name: 'Larger title' })
     await expect(getComputedStyle(title).fontSize).toBe('24px')
+    await userEvent.keyboard('{Escape}')
   },
 }
 
@@ -440,5 +443,21 @@ export const Stacked: Story = {
         </Modal>
       </>
     )
+  },
+  play: async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument
+    await waitFor(() =>
+      expect(doc.querySelectorAll('[role="dialog"]')).toHaveLength(2),
+    )
+    const backdrops = [...doc.querySelectorAll('.memori-modal__backdrop')]
+    await expect(backdrops).toHaveLength(2)
+    for (const backdrop of backdrops) {
+      await expect(getComputedStyle(backdrop).backgroundColor).not.toBe(
+        'rgba(0, 0, 0, 0)',
+      )
+    }
+    await expect(backdrops[1]).toHaveClass('memori-modal--stacked')
+    await userEvent.keyboard('{Escape}')
+    await userEvent.keyboard('{Escape}')
   },
 }

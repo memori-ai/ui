@@ -136,9 +136,9 @@ it('keeps the default title size when titleSize is not set', () => {
       title="Title"
     />,
   )
-  expect(getByRole('heading', { name: 'Title' }).className).toBe(
-    'memori-modal__title',
-  )
+  const title = getByRole('heading', { name: 'Title' })
+  expect(title).toHaveClass('memori-modal__title')
+  expect(title.className).not.toMatch(/memori-modal__title--/)
 })
 
 it('applies the requested title size', () => {

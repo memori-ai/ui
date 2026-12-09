@@ -1,1 +1,0 @@
-import{r as o}from"./iframe-c5UdX1Pj.js";import{a as s,u as c}from"./useStableCallback-BRxBzVqg.js";function f(e,a){const r=o.useRef(e),t=s(a);c(()=>{r.current!==e&&t(r.current),r.current=e},[e,t])}export{f as u};

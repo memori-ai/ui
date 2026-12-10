@@ -1,6 +1,6 @@
 {
   "name": "@memori.ai/ui",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "type": "module",
   "description": "Memori.ai UI Component Library",
   "main": "./dist/memori-ai-ui.cjs",

@@ -1,5 +1,13 @@
 
 
+## [2.1.1](https://github.com/memori-ai/ui/compare/v2.1.0...v2.1.1) (2026-12-10)
+
+
+### Features
+
+* **Button:** add accessibility parameters for danger variant due to contrast issues ([212f1a2](https://github.com/memori-ai/ui/commit/212f1a24f373c8f59aff94fdf2a666a34dd95f79))
+* **ConfirmDialog:** add confirmVariant and initialFocus props; update danger button styles ([21d4675](https://github.com/memori-ai/ui/commit/21d46759a2899b8f3c491a02a5841425f7939f66))
+
 ## [2.1.0](https://github.com/memori-ai/ui/compare/v2.0.7...v2.1.0) (2026-12-09)
 
 

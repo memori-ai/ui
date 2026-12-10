@@ -18,6 +18,15 @@ export interface ConfirmDialogProps {
    * Cancel action label. Falls back to i18n `overlay.cancel`.
    */
   cancelText?: string
+  /**
+   * Visual variant for the confirm button. Defaults to `'primary'`.
+   */
+  confirmVariant?: 'primary' | 'danger'
+  /**
+   * Action button that receives focus when the dialog opens.
+   * When omitted, `Modal` keeps its default initial focus behavior.
+   */
+  initialFocus?: 'cancel' | 'confirm'
   loading?: boolean
   /**
    * Container element used as the portal root. Defaults to the nearest
@@ -40,11 +49,15 @@ const ConfirmDialog = ({
   message,
   confirmText,
   cancelText,
+  confirmVariant = 'primary',
+  initialFocus,
   loading = false,
   container,
   theme,
 }: ConfirmDialogProps) => {
   const { t } = useTranslation()
+  const cancelButtonRef = React.useRef<HTMLButtonElement>(null)
+  const confirmButtonRef = React.useRef<HTMLButtonElement>(null)
   const resolvedConfirmText =
     confirmText ?? t('overlay.confirm', { defaultValue: 'Confirm' })
   const resolvedCancelText =
@@ -53,17 +66,26 @@ const ConfirmDialog = ({
     if (!open) onClose()
   }
 
+  const modalInitialFocus =
+    initialFocus === 'cancel'
+      ? cancelButtonRef
+      : initialFocus === 'confirm'
+        ? confirmButtonRef
+        : undefined
+
   const footer = (
     <>
       <Button
-        variant="outline"
+        ref={cancelButtonRef}
+        variant="toolbar"
         onClick={onClose}
         disabled={loading}
       >
         {resolvedCancelText}
       </Button>
       <Button
-        variant="primary"
+        ref={confirmButtonRef}
+        variant={confirmVariant}
         onClick={onConfirm}
         loading={loading}
       >
@@ -82,6 +104,7 @@ const ConfirmDialog = ({
       closable={!loading}
       closeOnEsc={!loading}
       closeOnOverlayClick={!loading}
+      initialFocus={modalInitialFocus}
       container={container}
       theme={theme}
     >

@@ -1,6 +1,6 @@
 import React from 'react'
 import { expect, it, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import ConfirmDialog from './ConfirmDialog'
 
 it('renders ConfirmDialog unchanged', () => {
@@ -141,4 +141,61 @@ it('calls onConfirm when confirm button is clicked', () => {
   } else {
     throw new Error('Confirm button not found')
   }
+})
+
+it('renders the confirm button with danger variant when confirmVariant="danger"', () => {
+  render(
+    <ConfirmDialog
+      isOpen={true}
+      onClose={vi.fn()}
+      onConfirm={vi.fn()}
+      title="Delete Item"
+      message="Are you sure?"
+      confirmText="Delete"
+      cancelText="Cancel"
+      confirmVariant="danger"
+    />,
+  )
+
+  const confirmButton = screen.getByRole('button', { name: 'Delete' })
+  expect(confirmButton).toHaveClass('memori-button--danger')
+})
+
+it('focuses the cancel button when initialFocus="cancel"', async () => {
+  render(
+    <ConfirmDialog
+      isOpen={true}
+      onClose={vi.fn()}
+      onConfirm={vi.fn()}
+      title="Delete Item"
+      message="Are you sure?"
+      confirmText="Delete"
+      cancelText="Cancel"
+      confirmVariant="danger"
+      initialFocus="cancel"
+    />,
+  )
+
+  await waitFor(() => {
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+  })
+})
+
+it('focuses the confirm button when initialFocus="confirm"', async () => {
+  render(
+    <ConfirmDialog
+      isOpen={true}
+      onClose={vi.fn()}
+      onConfirm={vi.fn()}
+      title="Confirm Action"
+      message="Are you sure?"
+      confirmText="Confirm"
+      cancelText="Cancel"
+      initialFocus="confirm"
+    />,
+  )
+
+  await waitFor(() => {
+    expect(screen.getByRole('button', { name: 'Confirm' })).toHaveFocus()
+  })
 })

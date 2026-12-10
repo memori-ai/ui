@@ -500,28 +500,28 @@
 
     /* Danger Variant */
     .memori-button--danger {
-        border-color: var(--memori-error);
-        background-color: var(--memori-error);
-        color: var(--memori-error-content);
+        border-color: var(--memori-error-solid);
+        background-color: var(--memori-error-solid);
+        color: var(--memori-error-solid-content);
     }
 
     .memori-button--danger:focus-visible::before {
-        outline-color: var(--memori-error);
+        outline-color: var(--memori-error-solid);
     }
 
     /* Danger variant disabled state — keep semantic error background */
     .memori-button--danger.memori-button--disabled,
     .memori-button--danger:disabled {
-        border-color: var(--memori-error);
-        background-color: var(--memori-error);
-        color: var(--memori-error-content);
+        border-color: var(--memori-error-solid);
+        background-color: var(--memori-error-solid);
+        color: var(--memori-error-solid-content);
     }
 
     .memori-button--danger.memori-button--disabled:hover,
     .memori-button--danger:disabled:hover {
-        border-color: var(--memori-error);
-        background-color: var(--memori-error);
-        color: var(--memori-error-content);
+        border-color: var(--memori-error-solid);
+        background-color: var(--memori-error-solid);
+        color: var(--memori-error-solid-content);
     }
 
     /* Scale only solid primary / secondary / danger. Circle and icon-only stay still. */
@@ -576,14 +576,14 @@
     }
 
     .memori-button.memori-button--danger:hover:not(:disabled, .memori-button--disabled) {
-        border-color: var(--memori-error-hover);
-        background-color: var(--memori-error-hover);
+        border-color: var(--memori-error-solid-hover);
+        background-color: var(--memori-error-solid-hover);
     }
 
     .memori-button.memori-button--danger:active:not(:disabled, .memori-button--disabled),
     .memori-button.memori-button--danger.memori-button--active {
-        border-color: var(--memori-error-active);
-        background-color: var(--memori-error-active);
+        border-color: var(--memori-error-solid-active);
+        background-color: var(--memori-error-solid-active);
     }
 
     /* ============================================
